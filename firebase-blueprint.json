@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A food item available for delivery.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the product." },
+        "name": { "type": "string", "description": "Name of the product." },
+        "description": { "type": "string", "description": "Description of the product." },
+        "price": { "type": "number", "description": "Price of the product." },
+        "category": { "type": "string", "description": "Category ID the product belongs to." },
+        "image": { "type": "string", "description": "URL of the product image." },
+        "available": { "type": "boolean", "description": "Whether the product is currently available." }
+      },
+      "required": ["name", "price", "category", "image", "available"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "A category of food items.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the category." },
+        "name": { "type": "string", "description": "Name of the category." },
+        "icon": { "type": "string", "description": "Lucide icon name for the category." }
+      },
+      "required": ["name", "icon"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A delivery order placed by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the order." },
+        "userId": { "type": "string", "description": "UID of the user who placed the order." },
+        "userName": { "type": "string", "description": "Name of the user." },
+        "userEmail": { "type": "string", "description": "Email of the user." },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "price": { "type": "number" },
+              "quantity": { "type": "integer" }
+            }
+          }
+        },
+        "total": { "type": "number", "description": "Total price of the order including delivery fee." },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "preparing", "delivering", "completed", "cancelled"],
+          "description": "Current status of the order."
+        },
+        "address": { "type": "string", "description": "Delivery address." },
+        "paymentMethod": { "type": "string", "description": "Method of payment used." },
+        "createdAt": { "type": "integer", "description": "Timestamp when the order was created." }
+      },
+      "required": ["userId", "userName", "userEmail", "items", "total", "status", "address", "paymentMethod", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile information and role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "User's display name." },
+        "email": { "type": "string", "description": "User's email address." },
+        "photoURL": { "type": "string", "description": "User's profile photo URL." },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "user"],
+          "description": "User's role in the application."
+        }
+      },
+      "required": ["uid", "displayName", "email", "role"]
+    }
+  },
+  "firestore": {
+    "products": { "schema": "Product", "description": "Collection of food products." },
+    "categories": { "schema": "Category", "description": "Collection of food categories." },
+    "orders": { "schema": "Order", "description": "Collection of delivery orders." },
+    "users": { "schema": "UserProfile", "description": "Collection of user profiles." }
+  }
+}

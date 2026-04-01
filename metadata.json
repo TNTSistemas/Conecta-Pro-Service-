@@ -1,0 +1,5 @@
+{
+  "name": "QueroUm Gold Delivery",
+  "description": "A robust and modern delivery application with real-time order tracking, product management, and seamless checkout experience.",
+  "requestFramePermissions": ["geolocation"]
+}

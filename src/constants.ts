@@ -1,0 +1,76 @@
+import { Category, Product } from "./types";
+
+export const CATEGORIES: Category[] = [
+  { id: 'all', name: 'Todos', icon: 'LayoutGrid' },
+  { id: 'burgers', name: 'Hambúrgueres', icon: 'Beef' },
+  { id: 'pizzas', name: 'Pizzas', icon: 'Pizza' },
+  { id: 'drinks', name: 'Bebidas', icon: 'CupSoda' },
+  { id: 'desserts', name: 'Sobremesas', icon: 'IceCream' },
+  { id: 'sides', name: 'Acompanhamentos', icon: 'FrenchFries' },
+];
+
+export const SAMPLE_PRODUCTS: Product[] = [
+  {
+    id: '1',
+    name: 'Classic Burger',
+    description: 'Hambúrguer de 180g, queijo cheddar, alface, tomate e maionese artesanal.',
+    price: 28.90,
+    category: 'burgers',
+    image: 'https://picsum.photos/seed/burger1/800/600',
+    available: true,
+  },
+  {
+    id: '2',
+    name: 'Double Cheese',
+    description: 'Dois hambúrgueres de 120g, dobro de queijo cheddar, bacon crocante e cebola caramelizada.',
+    price: 36.90,
+    category: 'burgers',
+    image: 'https://picsum.photos/seed/burger2/800/600',
+    available: true,
+  },
+  {
+    id: '3',
+    name: 'Pizza Margherita',
+    description: 'Molho de tomate, muçarela, manjericão fresco e azeite extra virgem.',
+    price: 45.00,
+    category: 'pizzas',
+    image: 'https://picsum.photos/seed/pizza1/800/600',
+    available: true,
+  },
+  {
+    id: '4',
+    name: 'Pizza Pepperoni',
+    description: 'Molho de tomate, muçarela e fatias generosas de pepperoni.',
+    price: 52.00,
+    category: 'pizzas',
+    image: 'https://picsum.photos/seed/pizza2/800/600',
+    available: true,
+  },
+  {
+    id: '5',
+    name: 'Coca-Cola 350ml',
+    description: 'Refrigerante lata 350ml.',
+    price: 6.50,
+    category: 'drinks',
+    image: 'https://picsum.photos/seed/drink1/800/600',
+    available: true,
+  },
+  {
+    id: '6',
+    name: 'Batata Frita',
+    description: 'Porção de batata frita crocante com sal e alecrim.',
+    price: 18.00,
+    category: 'sides',
+    image: 'https://picsum.photos/seed/fries1/800/600',
+    available: true,
+  },
+  {
+    id: '7',
+    name: 'Brownie de Chocolate',
+    description: 'Brownie artesanal com chocolate meio amargo e nozes.',
+    price: 12.00,
+    category: 'desserts',
+    image: 'https://picsum.photos/seed/dessert1/800/600',
+    available: true,
+  },
+];

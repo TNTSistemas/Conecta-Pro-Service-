@@ -1,0 +1,167 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: products
+    // Document ID: auto-generated
+    // Fields:
+    //   - name: string (required, size < 100)
+    //   - description: string (required, size < 500)
+    //   - price: number (required, positive)
+    //   - category: string (required, category ID)
+    //   - image: string (required, valid URL)
+    //   - available: bool (required)
+    //
+    // Collection: categories
+    // Document ID: auto-generated
+    // Fields:
+    //   - name: string (required, size < 50)
+    //   - icon: string (required, size < 50)
+    //
+    // Collection: orders
+    // Document ID: auto-generated
+    // Fields:
+    //   - userId: string (required, matches auth.uid)
+    //   - userName: string (required, size < 100)
+    //   - userEmail: string (required, valid email)
+    //   - items: list (required, max 50 items)
+    //   - total: number (required, positive)
+    //   - status: string (required, enum: pending, preparing, delivering, completed, cancelled)
+    //   - address: string (required, size < 200)
+    //   - paymentMethod: string (required, size < 50)
+    //   - createdAt: int (required, timestamp)
+    //
+    // Collection: users
+    // Document ID: auth.uid
+    // Fields:
+    //   - uid: string (required, matches auth.uid)
+    //   - displayName: string (required, size < 100)
+    //   - email: string (required, valid email)
+    //   - photoURL: string (optional, valid URL)
+    //   - role: string (required, enum: admin, user)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "claudiotinti@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidProduct(data) {
+      return hasRequiredFields(['name', 'description', 'price', 'category', 'image', 'available']) &&
+             hasOnlyAllowedFields(['id', 'name', 'description', 'price', 'category', 'image', 'available']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.description is string && data.description.size() < 500 &&
+             data.price is number && data.price > 0 &&
+             data.category is string &&
+             isValidUrl(data.image) &&
+             data.available is bool;
+    }
+
+    function isValidCategory(data) {
+      return hasRequiredFields(['name', 'icon']) &&
+             hasOnlyAllowedFields(['id', 'name', 'icon']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 50 &&
+             data.icon is string && data.icon.size() > 0 && data.icon.size() < 50;
+    }
+
+    function isValidOrder(data) {
+      return hasRequiredFields(['userId', 'userName', 'userEmail', 'items', 'total', 'status', 'address', 'paymentMethod', 'createdAt']) &&
+             hasOnlyAllowedFields(['id', 'userId', 'userName', 'userEmail', 'items', 'total', 'status', 'address', 'paymentMethod', 'createdAt']) &&
+             data.userId == request.auth.uid &&
+             data.userName is string && data.userName.size() < 100 &&
+             isValidEmail(data.userEmail) &&
+             data.items is list && data.items.size() > 0 && data.items.size() <= 50 &&
+             data.total is number && data.total > 0 &&
+             data.status in ['pending', 'preparing', 'delivering', 'completed', 'cancelled'] &&
+             data.address is string && data.address.size() > 0 && data.address.size() < 200 &&
+             data.paymentMethod is string && data.paymentMethod.size() < 50 &&
+             data.createdAt is int;
+    }
+
+    function isValidUser(data) {
+      return hasRequiredFields(['uid', 'displayName', 'email', 'role']) &&
+             hasOnlyAllowedFields(['uid', 'displayName', 'email', 'photoURL', 'role']) &&
+             data.uid == request.auth.uid &&
+             data.displayName is string && data.displayName.size() < 100 &&
+             isValidEmail(data.email) &&
+             data.role in ['admin', 'user'] &&
+             (!('photoURL' in data) || isValidUrl(data.photoURL));
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /products/{productId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() && isValidProduct(request.resource.data);
+    }
+
+    match /categories/{categoryId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() && isValidCategory(request.resource.data);
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidOrder(request.resource.data);
+      allow update: if isAuthenticated() && (
+        (resource.data.userId == request.auth.uid && request.resource.data.status == resource.data.status && isValidOrder(request.resource.data)) ||
+        (isAdmin() && isValidOrder(request.resource.data))
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow create: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == 'user';
+      allow update: if isAuthenticated() && (
+        (isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == resource.data.role) ||
+        isAdmin()
+      );
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
