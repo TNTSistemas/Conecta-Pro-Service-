@@ -1,0 +1,1 @@
+{"build":{"env":{"VITE_API_URL":"https://api.example.com","VITE_OTHER_VARIABLE":"value"}},"routes":[{"src":"/(.*)","dest":"/index.html"}]}
